@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crown Cement — Supply Chain Home</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#313845">
+<style>
+:root{--bg:#313845;--bar:#2b313c;--tx:#f2f4f8;--mut:#9aa6ba;--gold:#f3e7a0;--line:#c9d36b;--card:#3a4252}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font:17px/1.4 "Trebuchet MS","Segoe UI",Arial,sans-serif}
+.top{background:#fff;border-top:3px solid #f26b21;display:flex;align-items:center;gap:8px;padding:6px 12px;min-height:58px}
+.top .brand{font-weight:800;font-size:20px;color:#0a6b2c;letter-spacing:1px;flex:1}
+.top .brand small{display:block;font-size:10px;color:#888;font-weight:600;letter-spacing:.5px}
+.ib{border:0;background:#fff;box-shadow:0 1px 4px #0004;border-radius:6px;width:46px;height:42px;font-size:22px;cursor:pointer}
+.crumb{background:var(--bar);padding:9px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;border-bottom:1px solid #0003;flex-wrap:wrap;gap:6px}
+.crumb a{color:var(--tx);text-decoration:none;cursor:pointer}.crumb .sep{color:var(--mut);margin:0 6px}
+.user{font-size:14px}.user b{background:#9c4fa8;border-radius:12px;padding:1px 10px;font-weight:600;margin-right:4px}.user span{color:#f5a58b;font-weight:700}
+h1{text-align:center;font-weight:400;font-size:34px;margin:46px 10px 30px}
+h2{text-align:center;font-size:28px;margin:26px 0 20px}
+.wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:34px;padding:0 16px 60px}
+.mod{width:min(440px,94vw)}
+.mod .hd{background:#363e4d;border-top:3px solid var(--line);box-shadow:0 3px 8px #0005;text-align:center;font-weight:800;letter-spacing:1px;color:var(--gold);padding:12px;cursor:pointer;font-size:20px}
+.mod .hd:hover{background:#414a5c}
+.mod ul{list-style:none;margin:0;padding:6px 0 0}
+.mod li{padding:6px 6px;color:#fff;cursor:pointer;font-size:18px}.mod li:hover,.list li:hover{color:var(--gold);text-decoration:underline}
+.list{width:min(440px,94vw);margin:0 auto 60px}
+.list .hd{border-top:3px solid var(--line);background:#363e4d;box-shadow:0 3px 8px #0005;height:16px}
+.list ul{list-style:none;margin:0;padding:14px 0}
+.list li{padding:7px 4px;font-size:19px;cursor:pointer}
+.list li.grp{color:var(--gold);font-weight:700;font-size:15px;letter-spacing:1px;text-transform:uppercase;margin-top:14px;cursor:default;text-decoration:none!important;border-bottom:1px solid #ffffff22}
+.empty{text-align:center;color:var(--mut);padding:30px}
+</style></head><body>
+<div class="top"><button class="ib" id="menuBtn" title="Home">☰</button><button class="ib" id="homeBtn" title="Home">🏠</button><div class="brand">CROWN CEMENT<small>SUPPLY CHAIN MASTER SYSTEM</small></div><button class="ib" id="outBtn" title="Sign out">⎋</button></div>
+<div class="crumb"><div id="crumb"><a data-go="home">☰ Home</a></div><div class="user" id="user"></div></div>
+<div id="view"></div>
+<script>
+(function(){
+var LOGIN='login.html', DEFAULT_URL='https://script.google.com/macros/s/AKfycbzQkD0BVuwPb4e3VAvWhqB2tfYaTPvRs_Kt9FEXcbji_0EVPxQwUpEOCGDNM4JCKtD1/exec';
+var $=function(i){return document.getElementById(i)}, ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+// [label, url, permission module (null = always)]
+var A='index.html?tab=';
+var MODS=[
+ {id:'dash',name:'Dashboard',items:[['Supply Chain Dashboard','dashboard.html',null],['Vessel Tracking & Ports','dashboard.html#sec-vessel',null],['Alerts',A+'alerts','Alerts & Notifications']]},
+ {id:'imp',name:'Import Data Input',items:[['01. PI',A+'pi','PI'],['02. Insurance',A+'insurance','Insurance'],['03. LC Master',A+'lcmaster','LC Master'],['04. Shipment',A+'shipment','Shipment'],['05. C&F & Customs',A+'cnf','C&F & Customs'],['05.1 C&F Agent Ack',A+'cnfag','C&F & Customs'],['06. Bill of Entry',A+'be','Bill of Entry'],['07. Duty Payment',A+'duty','Duty Payment'],['08. Final Assessment',A+'fa','Final Assessment'],['09. Factory VAT',A+'factoryvat','Factory VAT'],['10. LC Un-utilize',A+'lcunutilize','LC Un-utilize'],['11. Document Upload',A+'docs',null],['12. SAP Transaction Management',A+'sap','Shipment'],['13. Import Release & Factory Delivery',A+'delivery','Factory VAT'],['13.1 Delivery Report',A+'delreport','Factory VAT']]},
+ {id:'fac',name:'Factory',items:[['Factory VAT Acknowledgement','factory-ack.html',null],['Factory Store — Receiving Ack','factory-store.html',null]]},
+ {id:'rep',name:'Reports & Analytics',items:[['LC Register',A+'lcregister','Reports'],['LC Consolidated View',A+'report','Reports'],['Shipment Report',A+'shipreport','Reports'],['Import Cost Analysis',A+'importcost','Reports'],['PI & LC Summary Reports',A+'pisummary','Reports'],['C&F & Customs Report',A+'cnfrpt','Reports']]},
+ {id:'sys',name:'System',items:[['User Management',A+'users','Settings'],['Settings',A+'settings','Settings']]}
+];
+var CC={on:false,perms:[],user:null};
+function can(m){if(!m||!CC.on)return true;return CC.perms.some(function(p){return p.module===m&&!!p.view})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function vis(m){return m.items.filter(function(i){return can(i[2])})}
+var CUR='';function go(u){try{sessionStorage.setItem('ccFromHome','1')}catch(e){} if(/index\.html\?tab=/.test(u)){var m=CUR||(MODS.filter(function(x){return x.items.some(function(i){return i[1]===u})})[0]||{}).id;if(m)u+='&m='+m}location.href=u}
+function crumb(parts){$('crumb').innerHTML='<a data-go="home">☰ Home</a>'+parts.map(function(p){return '<span class="sep">»</span><a>'+esc(p)+'</a>'}).join('')}
+function home(){
+  CUR='';crumb([]);var h='<h1>Select the Module You Want to Work with Now!</h1><div class="wrap">';
+  var n=0;MODS.forEach(function(m){var it=vis(m);if(!it.length)return;n++;
+    h+='<div class="mod"><div class="hd" data-mod="'+m.id+'">'+esc(m.name)+'</div><ul>'+it.slice(0,4).map(function(i){return '<li data-u="'+esc(i[1])+'">'+esc(i[0])+'</li>'}).join('')+(it.length>4?'<li data-mod="'+m.id+'" style="color:#f3e7a0">… all '+it.length+'</li>':'')+'</ul></div>'});
+  if(!n)h+='<div class="empty">No pages for your role yet. Ask an administrator to tick the pages you need in Settings → User Management.</div>';
+  $('view').innerHTML=h+'</div>';
+}
+function mod(id){
+  var m=MODS.filter(function(x){return x.id===id})[0];if(!m)return home();CUR=id;crumb([m.name]);
+  $('view').innerHTML='<h2>'+esc(m.name)+'</h2><div class="list"><div class="hd"></div><ul>'+vis(m).map(function(i){return '<li data-u="'+esc(i[1])+'">'+esc(i[0])+'</li>'}).join('')+'</ul></div>';
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-u],[data-mod],[data-go]');if(!t)return;
+  if(t.dataset.u)go(t.dataset.u);else if(t.dataset.mod){mod(t.dataset.mod);history.replaceState(null,'','#'+t.dataset.mod)}else{home();history.replaceState(null,'',location.pathname)}
+});
+$('menuBtn').onclick=$('homeBtn').onclick=function(){home();history.replaceState(null,'',location.pathname)};
+$('outBtn').onclick=function(){try{localStorage.removeItem('ccplcAuthToken');localStorage.removeItem('ccplcAuthUser');sessionStorage.removeItem('ccFromHome')}catch(e){} location.replace(LOGIN)};
+function paint(){var h=location.hash.slice(1);h?mod(h):home()}
+try{var u=JSON.parse(ls('ccplcAuthUser')||'{}');if(u.name||u.username)$('user').innerHTML='<b>'+esc(u.name||u.username)+'</b><span>Crown Cement PLC</span>'}catch(e){}
+var b={action:'authStatus'},t=ls('ccplcAuthToken'),k=ls('ccplcSyncKey');if(t)b.token=t;if(k)b.secretKey=k;
+var url=(function(x){return x&&ls('ccplcSyncUrlV')==='20261026'?x:DEFAULT_URL})(ls('ccplcSyncUrl'));
+paint();
+fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(r){
+  if(r&&r.success){CC.on=!!r.enabled;if(CC.on&&!r.user){location.replace(LOGIN);return}if(CC.on){CC.user=r.user;CC.perms=r.perms||[];if(r.user&&(r.user.name||r.user.username))$('user').innerHTML='<b>'+esc(r.user.name||r.user.username)+'</b><span>Crown Cement PLC</span>';paint()}}
+}).catch(function(){});
+})();
+</script></body></html>
