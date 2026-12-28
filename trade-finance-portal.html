@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Finance &amp; Documentation Portal</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#313845">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:#f4f6fb;color:#1c2540;font:15px/1.45 "Segoe UI",Arial,sans-serif}
+.bar{background:#313845;color:#fff;padding:10px 16px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.bar a{color:#fff;text-decoration:none;cursor:pointer}.bar a:hover{text-decoration:underline}.bar b{color:#f3e7a0}
+.wrap{max-width:1200px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:#66708a;margin-bottom:14px}
+#q{width:100%;padding:11px 13px;border:1px solid #cfd6e4;border-radius:10px;font:inherit;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px #0001;border-top:4px solid #1f6feb;padding:14px 16px}
+.card h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #eef1f7}
+.row button.name{flex:1;text-align:left;background:none;border:0;font:inherit;color:#1c2540;cursor:pointer;padding:0}
+.row button.name:hover{color:#1f6feb;text-decoration:underline}
+.ext{font-size:12px;border:1px solid #cfd6e4;border-radius:8px;padding:4px 9px;text-decoration:none;color:#334;white-space:nowrap}
+#viewer{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;z-index:20;flex-direction:column}
+#viewer.on{display:flex}#viewer iframe{flex:1;border:0;width:100%}
+#vbar{background:#313845;color:#fff;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#vbar b{flex:1}#vbar a,#vbar button{background:#fff;color:#223;border:0;border-radius:8px;padding:6px 12px;text-decoration:none;font:600 13px "Segoe UI",Arial,sans-serif;cursor:pointer}
+.msg{padding:30px;text-align:center;color:#66708a}
+</style></head><body>
+<div class="bar"><a href="home.html">🏠 Home</a><span>»</span><b>Trade Finance &amp; Documentation Portal</b><span style="flex:1"></span><a href="index.html?tab=home">Main App</a></div>
+<div class="wrap">
+  <h1>Trade Finance &amp; Documentation Portal</h1>
+  <div class="sub">Each item has its own Google Sheet. Whatever you type is saved directly into that sheet.</div>
+  <input id="q" placeholder="Search a form or register…">
+  <div id="list" class="msg">Loading…</div>
+</div>
+<div id="viewer"><div id="vbar"><button type="button" id="vclose">← Back</button><b id="vtitle"></b><a id="vopen" target="_blank" rel="noopener">Open in Google Sheets ↗</a></div><iframe id="vframe" title="Google Sheet"></iframe></div>
+<script>
+(function(){
+var LOGIN='login.html', DEFAULT_URL='https://script.google.com/macros/s/AKfycbzQkD0BVuwPb4e3VAvWhqB2tfYaTPvRs_Kt9FEXcbji_0EVPxQwUpEOCGDNM4JCKtD1/exec';
+// [name, spreadsheet id, gid]
+var DATA=[
+ ['1. LC Opening & Amendment',[
+  ['LC Opening Application – All Items','1wEP10Wiorrh_qn28UNXHGg14c6YFEUa5zc8-fsLygHE','0'],
+  ['LC Amendment','1UaPJ8YgeIxLCOG5MWIbRJlFvnAkW4cYyDgsU1FbKM-8','0'],
+  ['CAD Opening Application','1qZyCR1Hg5D2LUfKJqbFkAEVR_hrYnGoDIRSngGwWk-w','0'],
+  ['Request for Cancellation of LC','17jPeLTV8SWqa3aqWXZRYpGEDZkKJi1tz-YUqmWVyzXY','0']]],
+ ['2. TT & Payment Processing',[
+  ['TT for Spare Parts','1yo5j_PsWjZGNUUEwz5fMo1swzzQ6hcIrFln10WOr8Gg','0'],
+  ['Pay Order – RTGS','1fdHS9aVhwnI0-7crxs1rNw9mvmEuG-XNkt2Nv3XxmTU','0'],
+  ['Pay Order','1E9K1Rs4GxgQgZM8H7YOXku12l0sWYNfZLAPsUIdbxp4','0'],
+  ['Pay Order – Fly Ash','1Tt5c9CDWLczpFnVH4Ru38Mbia-AaO8bxN2ttqDSriS8','0'],
+  ['Fly Ash – RTGS','1nJXpaLpUnZgOgPDDfpKYTaXIPI8zD8N9ghMPO8_dhT0','0'],
+  ['78 Pay Order','1o--0_T_4iXq0bfer3OBB3koErSjYSOWTfOdi7WJhsJA','0']]],
+ ['3. Shipping Documents & Bank Endorsement',[
+  ['Raw Material Endorsement – Non-Negotiable Shipping Documents','1Y2lidLwe9W1OXbJdBOTld5eMEgdcG-kLtEXKorVu7WI','0'],
+  ['Retirement of Original Shipping Documents','1G1bkGQ8wa0JKjeOs5Vb1NDguMr-TsoaK4ahGS0KbC48','0'],
+  ['Copy Document Endorsement – Non-Negotiable Shipping Documents','1AQEWZXbv5gO87UF7iO6YMIEODICgBHs-o_gFvONoaaY','0']]],
+ ['4. Dry Fly Ash Documentation',[
+  ['Endorsement of Dry Fly Ash','106U-sFHPeEwX9o9YTigCvDBv9chTRBlPSryRQv4FOwM','385684103'],
+  ['Retirement of Original Documents – Dry Fly Ash','1I_UPrmEch51s9z05lYFiNvpb_R6ULTcKO4D8kNDu5L0','385684103']]]
+];
+var $=function(i){return document.getElementById(i)}, ls=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function url(it,mini){return 'https://docs.google.com/spreadsheets/d/'+it[1]+'/edit'+(mini?'?rm=minimal':'')+'#gid='+it[2]}
+function draw(){
+  var q=$('q').value.trim().toLowerCase(), h='';
+  DATA.forEach(function(g,gi){
+    var rows=g[1].map(function(it,i){ if(q&&(it[0]+' '+g[0]).toLowerCase().indexOf(q)===-1)return '';
+      return '<div class="row"><span>'+(i+1)+'.</span><button type="button" class="name" data-g="'+gi+'" data-i="'+i+'">'+esc(it[0])+'</button><a class="ext" href="'+url(it)+'" target="_blank" rel="noopener">Sheet ↗</a></div>'}).join('');
+    if(rows)h+='<div class="card"><h2>'+esc(g[0])+'</h2>'+rows+'</div>';
+  });
+  $('list').className=h?'grid':'msg'; $('list').innerHTML=h||'Nothing matches your search.';
+}
+function close(){$('viewer').className='';$('vframe').src='about:blank'}
+var allowed=false;
+$('q').addEventListener('input',function(){if(allowed)draw()});
+$('list').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;var it=DATA[+b.getAttribute('data-g')][1][+b.getAttribute('data-i')];
+  $('vtitle').textContent=it[0];$('vopen').href=url(it);$('vframe').src=url(it,true);$('viewer').className='on'});
+$('vclose').addEventListener('click',close);
+function ok(){allowed=true;draw()}
+function deny(t){$('list').className='msg';$('list').textContent=t}
+// same sign-in and role permission as the rest of the app
+var b={action:'authStatus'},t=ls('ccplcAuthToken'),k=ls('ccplcSyncKey');if(t)b.token=t;if(k)b.secretKey=k;
+var u=ls('ccplcSyncUrl'), api=(u&&ls('ccplcSyncUrlV')==='20261026')?u:DEFAULT_URL;
+fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(r){
+  if(!r||!r.success){deny('Could not check your access. Please reload the page.');return}
+  if(!r.enabled){ok();return}
+  if(!r.user){location.replace(LOGIN);return}
+  if((r.perms||[]).some(function(p){return p.module==='Trade Finance'&&p.view}))ok();else deny('Your role does not have access to this portal. Ask an administrator to tick “Trade Finance” in User Management.');
+}).catch(function(){deny('Could not check your access — you may be offline. Please reload the page.')});
+})();
+</script></body></html>
